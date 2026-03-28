@@ -21,7 +21,7 @@ type FormErrors = Partial<Record<keyof InquiryInput | 'general', string>>;
 
 const Contact: React.FC = () => {
   const location = useLocation();
-  const { selectedServices: ctxSelected, addService, removeService, isSelected, clearSelection } = useServiceSelection();
+  const { selectedServices: ctxSelected, clearSelection } = useServiceSelection();
   const { services } = useServices();
   const sectionRef = useRef<HTMLElement>(null);
 
