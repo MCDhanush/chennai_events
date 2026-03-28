@@ -62,7 +62,7 @@ const ServiceDetail: React.FC = () => {
       id: service.id,
       title: service.title,
       category: service.category,
-      image: service.images[0],
+      image: service.images?.[0] || '',
     });
   };
 
@@ -128,7 +128,7 @@ const ServiceDetail: React.FC = () => {
             <div className="detail-section">
               <ImageCarousel
                 images={
-                  service.images.length > 0
+                  service.images?.length > 0
                     ? service.images
                     : ['https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&q=80']
                 }

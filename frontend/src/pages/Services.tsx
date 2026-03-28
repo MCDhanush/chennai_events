@@ -152,7 +152,7 @@ const Services: React.FC = () => {
                   {/* Image */}
                   <div className="relative overflow-hidden">
                     <img
-                      src={service.images[0] || 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600&q=75'}
+                      src={service.images?.[0] || 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600&q=75'}
                       alt={service.title}
                       loading="lazy"
                       className="w-full h-52 object-cover transition-transform duration-500 group-hover:scale-105"
@@ -170,7 +170,7 @@ const Services: React.FC = () => {
                           id: service.id,
                           title: service.title,
                           category: service.category,
-                          image: service.images[0],
+                          image: service.images?.[0] || '',
                         });
                       }}
                       className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-all ${
@@ -228,7 +228,7 @@ const Services: React.FC = () => {
                             id: service.id,
                             title: service.title,
                             category: service.category,
-                            image: service.images[0],
+                            image: service.images?.[0] || '',
                           })
                         }
                         className={`px-3 py-2.5 rounded-lg border text-sm font-medium transition-colors ${

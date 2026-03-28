@@ -99,7 +99,7 @@ const ServicesPreview: React.FC = () => {
                   className="sp-card group flex flex-col rounded-2xl overflow-hidden border border-white/[0.07] bg-white/[0.03] hover:border-primary-500/30 hover:bg-white/[0.05] transition-all duration-300">
                   <div className="relative h-52 overflow-hidden bg-navy-800">
                     <img
-                      src={service.images[0]}
+                      src={service.images?.[0] || 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600&q=75'}
                       alt={service.title}
                       loading="eager"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -110,7 +110,7 @@ const ServicesPreview: React.FC = () => {
                       </span>
                     )}
                     <button
-                      onClick={(e) => { e.preventDefault(); toggleService({ id: service.id, title: service.title, category: service.category, image: service.images[0] }); }}
+                      onClick={(e) => { e.preventDefault(); toggleService({ id: service.id, title: service.title, category: service.category, image: service.images?.[0] || '' }); }}
                       className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 shadow-md ${sel ? 'bg-primary-500 text-white' : 'bg-navy-900/80 text-white/60 opacity-0 group-hover:opacity-100 hover:bg-primary-500 hover:text-white'}`}
                     >
                       {sel ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
