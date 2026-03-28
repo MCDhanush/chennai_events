@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    @apply bg-navy-900 text-white font-sans antialiased;
+    overflow-x: hidden;
+  }
+  ::selection { @apply bg-primary-500 text-white; }
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { @apply bg-navy-900; }
+  ::-webkit-scrollbar-thumb { @apply bg-primary-500/60 rounded-full; }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 bg-primary-500 hover:bg-primary-400 text-white font-semibold rounded-xl transition-all duration-200 hover:shadow-lg hover:shadow-primary-500/25 hover:-translate-y-0.5 active:translate-y-0;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 border border-white/15 hover:border-white/30 text-white/70 hover:text-white font-semibold rounded-xl transition-all duration-200;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 text-white/60 hover:text-white font-semibold rounded-xl transition-all duration-200 hover:bg-white/5;
+  }
+  .card {
+    @apply bg-white/[0.03] border border-white/[0.07] rounded-2xl overflow-hidden;
+  }
+  .input-field {
+    @apply w-full bg-white/[0.04] border border-white/10 text-white placeholder-white/30 rounded-xl px-4 py-3 focus:outline-none focus:border-primary-500/50 focus:ring-1 focus:ring-primary-500/20 transition-all duration-200;
+  }
+  .label-text {
+    @apply block text-sm font-medium text-white/50 mb-1.5;
+  }
+  .nav-link {
+    @apply text-white/60 hover:text-white font-medium transition-colors duration-200 relative
+    after:absolute after:bottom-0 after:left-0 after:w-0 after:h-px
+    after:bg-primary-400 after:transition-all after:duration-300 hover:after:w-full;
+  }
+  .gradient-text {
+    @apply bg-gradient-to-r from-primary-400 to-sky-300 bg-clip-text text-transparent;
+  }
+  .glass-card {
+    @apply bg-white/[0.03] border border-white/[0.07] rounded-2xl;
+  }
+  .section-title {
+    @apply font-display text-4xl sm:text-5xl font-bold text-white tracking-tight;
+  }
+  .section-label {
+    @apply text-primary-400 text-sm font-medium uppercase tracking-widest;
+  }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .perspective-1000 { perspective: 1000px; }
+}
+
+/* Skeleton loader */
+.skeleton { @apply bg-navy-700/60 rounded animate-pulse; }
+
+/* Masonry grid (legacy) */
+.masonry-grid { columns: 1; }
+@media (min-width: 640px)  { .masonry-grid { columns: 2; } }
+@media (min-width: 1024px) { .masonry-grid { columns: 3; } }
+.masonry-item { break-inside: avoid; margin-bottom: 1rem; }
+
+/* ── Scroll animation safety net ──
+   After 2s, any element whose ScrollTrigger never fired falls back to visible. */
+@keyframes ensureVisible {
+  to { opacity: 1; transform: none; filter: none; }
+}
+.footer-col, .footer-bottom,
+.sp-card, .sp-title,
+.g-item, .gl-header,
+.t-header,
+.cta-element, .cta-contact-card,
+.contact-animate, .contact-header, .contact-info-item,
+.hero-stat, .hero-line, .hero-sub, .hero-btn,
+.scroll-section, .detail-section {
+  animation: ensureVisible 0.01s 2s forwards;
+}

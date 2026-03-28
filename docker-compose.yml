@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: chennai-events-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: chennai_events
+    networks:
+      - chennai-events-net
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: chennai-events-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    networks:
+      - chennai-events-net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: chennai-events-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: 8080
+      ENVIRONMENT: production
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: chennai_events
+      REDIS_ADDR: redis:6379
+      REDIS_PASS: ""
+      REDIS_DB: 0
+      JWT_SECRET: ${JWT_SECRET:-change-this-secret-in-production}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@chennaievents.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin@123}
+    depends_on:
+      - mongodb
+      - redis
+    networks:
+      - chennai-events-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:8080/api/v1
+    container_name: chennai-events-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - chennai-events-net
+
+volumes:
+  mongo_data:
+  redis_data:
+
+networks:
+  chennai-events-net:
+    driver: bridge
