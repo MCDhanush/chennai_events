@@ -12,14 +12,17 @@ import InquiryBuilder from '../components/ui/InquiryBuilder';
 import { inquiriesApi } from '../services/api';
 import { useServices } from '../hooks/useServices';
 import { useServiceSelection } from '../context/ServiceSelectionContext';
+import { useContent } from '../context/ContentContext';
 import type { InquiryInput, SelectedService } from '../types';
-
-const WHATSAPP = import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210';
-const EMAIL_CONTACT = import.meta.env.VITE_CONTACT_EMAIL || 'info@chennaievents.com';
 
 type FormErrors = Partial<Record<keyof InquiryInput | 'general', string>>;
 
 const Contact: React.FC = () => {
+  const { get } = useContent();
+  const WHATSAPP = get('whatsapp_number', import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210');
+  const EMAIL_CONTACT = get('contact_email', import.meta.env.VITE_CONTACT_EMAIL || 'info@chennaievents.com');
+  const PHONE = get('contact_phone', import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210');
+
   const location = useLocation();
   const { selectedServices: ctxSelected, clearSelection } = useServiceSelection();
   const { services } = useServices();
@@ -47,6 +50,16 @@ const Contact: React.FC = () => {
   const [errors, setErrors] = useState<FormErrors>({});
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  // Cascading dropdowns
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedServiceId, setSelectedServiceId] = useState('');
+
+  const categories = Array.from(new Set(services.map((s) => s.category))).sort();
+  const filteredServices = selectedCategory
+    ? services.filter((s) => s.category === selectedCategory)
+    : services;
+  const selectedServiceDetail = services.find((s) => s.id === selectedServiceId) ?? null;
 
   // Keep serviceIds in sync with formSelected
   useEffect(() => {
@@ -148,6 +161,20 @@ const Contact: React.FC = () => {
 
   const isFormSelected = (id: string) => formSelected.some((s) => s.id === id);
 
+  const handleServiceSelect = (id: string) => {
+    setSelectedServiceId(id);
+    if (!id) return;
+    const service = services.find((s) => s.id === id);
+    if (!service || isFormSelected(id)) return;
+    toggleFormService(service);
+    if (!values.message) {
+      setValues((v) => ({
+        ...v,
+        message: `I'm interested in your "${service.title}" service. Please share more details and pricing.`,
+      }));
+    }
+  };
+
   return (
     <div className="min-h-screen bg-navy-900">
       <Navbar />
@@ -180,8 +207,8 @@ const Contact: React.FC = () => {
 
               <div className="space-y-4 contact-animate">
                 {[
-                  { Icon: MapPin, label: 'Address', value: 'Anna Nagar, Chennai – 600 040, Tamil Nadu' },
-                  { Icon: Phone, label: 'Phone', value: '+91 98765 43210', href: 'tel:+919876543210' },
+                  { Icon: MapPin, label: 'Address', value: '26, 19, Bajanai Koil St, Pallipattu, Tharamani, Chennai, Tamil Nadu 600113' },
+                  { Icon: Phone, label: 'Phone', value: `+${PHONE}`, href: `tel:+${PHONE}` },
                   { Icon: Mail, label: 'Email', value: EMAIL_CONTACT, href: `mailto:${EMAIL_CONTACT}` },
                   { Icon: Clock, label: 'Hours', value: 'Mon–Sat: 9:00 AM – 8:00 PM' },
                 ].map(({ Icon, label, value, href }) => (

@@ -2,10 +2,12 @@ package handler
 
 import (
 	"context"
+	"log"
 	"net/http"
 	"time"
 
 	"github.com/chennai-events/backend/internal/models"
+	"github.com/chennai-events/backend/internal/service"
 	"github.com/chennai-events/backend/internal/storage"
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson"
@@ -49,6 +51,12 @@ func CreateInquiry(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Failed to submit inquiry"})
 		return
 	}
+
+	go func() {
+		if err := service.SendInquiryNotification(inquiry.Name, inquiry.Email, inquiry.Phone, inquiry.Message, inquiry.ServiceIDs); err != nil {
+			log.Printf("Failed to send inquiry email notification: %v", err)
+		}
+	}()
 
 	c.JSON(http.StatusCreated, gin.H{"data": inquiry, "message": "Inquiry submitted successfully"})
 }

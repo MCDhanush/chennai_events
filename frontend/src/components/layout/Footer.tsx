@@ -11,13 +11,16 @@ import {
 } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useContent } from '../../context/ContentContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const WHATSAPP = import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210';
-const EMAIL = import.meta.env.VITE_CONTACT_EMAIL || 'info@chennaievents.com';
-
 const Footer: React.FC = () => {
+  const { get } = useContent();
+  const WHATSAPP = get('whatsapp_number', import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210');
+  const EMAIL = get('contact_email', import.meta.env.VITE_CONTACT_EMAIL || 'info@chennaievents.com');
+  const PHONE = get('contact_phone', import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210');
+
   const year = new Date().getFullYear();
   const footerRef = useRef<HTMLElement>(null);
 
@@ -156,15 +159,15 @@ const Footer: React.FC = () => {
             <ul className="space-y-3">
               <li className="flex items-start gap-3 text-sm text-white/50">
                 <MapPin className="w-4 h-4 text-primary-400 mt-0.5 shrink-0" />
-                <span>Anna Nagar, Chennai - 600 040, Tamil Nadu, India</span>
+                <span>26, 19, Bajanai Koil St, Pallipattu, Tharamani, Chennai, Tamil Nadu 600113</span>
               </li>
               <li>
                 <a
-                  href={`tel:+${WHATSAPP}`}
+                  href={`tel:+${PHONE}`}
                   className="flex items-center gap-3 text-sm text-white/50 hover:text-primary-400 transition-colors"
                 >
                   <Phone className="w-4 h-4 text-primary-400 shrink-0" />
-                  <span>+91 98765 43210</span>
+                  <span>+{PHONE}</span>
                 </a>
               </li>
               <li>

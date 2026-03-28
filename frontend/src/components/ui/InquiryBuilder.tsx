@@ -3,11 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { X, ShoppingBag, ChevronUp, ChevronDown, MessageCircle, Mail, ArrowRight } from 'lucide-react';
 import gsap from 'gsap';
 import { useServiceSelection } from '../../context/ServiceSelectionContext';
-
-const WHATSAPP = import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210';
-const EMAIL = import.meta.env.VITE_CONTACT_EMAIL || 'info@chennaievents.com';
+import { useContent } from '../../context/ContentContext';
 
 const InquiryBuilder: React.FC = () => {
+  const { get } = useContent();
+  const WHATSAPP = get('whatsapp_number', import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210');
+  const EMAIL = get('contact_email', import.meta.env.VITE_CONTACT_EMAIL || 'info@chennaievents.com');
+
   const { selectedServices, removeService, clearSelection, count } = useServiceSelection();
   const [expanded, setExpanded] = useState(false);
   const navigate = useNavigate();

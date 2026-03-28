@@ -192,11 +192,10 @@ const AdminServiceForm: React.FC = () => {
         updated[i] = { ...updated[i], url, file: undefined, uploading: false, progress: 100 };
         setImagePreviews([...updated]);
         urls.push(url);
-      } catch {
-        toast.error(`Failed to upload ${preview.file.name}`);
+      } catch (err) {
         updated[i] = { ...updated[i], uploading: false };
         setImagePreviews([...updated]);
-        urls.push(preview.url); // use local preview as fallback
+        throw new Error(`Failed to upload ${preview.file.name}: ${err instanceof Error ? err.message : 'unknown error'}`);
       }
     }
 
@@ -237,8 +236,8 @@ const AdminServiceForm: React.FC = () => {
         toast.success('Service created successfully');
       }
       navigate('/admin/services');
-    } catch {
-      toast.error('Failed to save service');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save service');
       setUploadingAll(false);
     } finally {
       setLoading(false);

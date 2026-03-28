@@ -6,7 +6,7 @@ import gsap from 'gsap';
 const STATS = [
   { value: '500+', label: 'Events Delivered' },
   { value: '98%',  label: 'Happy Clients' },
-  { value: '8+',   label: 'Years Experience' },
+  { value: '5+',   label: 'Years Experience' },
   { value: '50+',  label: 'Premium Services' },
 ];
 

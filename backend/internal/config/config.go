@@ -19,12 +19,24 @@ type Config struct {
 	AdminEmail  string
 	AdminPass   string
 	Environment string
+	SMTPHost    string
+	SMTPPort    string
+	SMTPUser    string
+	SMTPPass    string
+	SMTPFrom    string
+	SMTPTo      string
 }
 
 var App *Config
 
 func Load() {
-	if err := godotenv.Load(); err != nil {
+	// Try common locations relative to the working directory
+	for _, path := range []string{".env", "../../internal/.env", "../internal/.env"} {
+		if err := godotenv.Load(path); err == nil {
+			break
+		}
+	}
+	if os.Getenv("MONGO_URI") == "" {
 		log.Println("No .env file found, reading from environment")
 	}
 
@@ -41,6 +53,12 @@ func Load() {
 		AdminEmail:  getEnv("ADMIN_EMAIL", "admin@chennaievents.com"),
 		AdminPass:   getEnv("ADMIN_PASSWORD", "Admin@123"),
 		Environment: getEnv("ENVIRONMENT", "development"),
+		SMTPHost:    getEnv("SMTP_HOST", ""),
+		SMTPPort:    getEnv("SMTP_PORT", "587"),
+		SMTPUser:    getEnv("SMTP_USER", ""),
+		SMTPPass:    getEnv("SMTP_PASS", ""),
+		SMTPFrom:    getEnv("SMTP_FROM", ""),
+		SMTPTo:      getEnv("SMTP_TO", ""),
 	}
 }
 

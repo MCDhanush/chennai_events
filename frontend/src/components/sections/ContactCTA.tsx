@@ -3,13 +3,16 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, MessageCircle, Mail, Phone } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useContent } from '../../context/ContentContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const WHATSAPP = import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210';
-const EMAIL = import.meta.env.VITE_CONTACT_EMAIL || 'info@chennaievents.com';
-
 const ContactCTA: React.FC = () => {
+  const { get } = useContent();
+  const WHATSAPP = get('whatsapp_number', import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210');
+  const EMAIL = get('contact_email', import.meta.env.VITE_CONTACT_EMAIL || 'info@chennaievents.com');
+  const PHONE = get('contact_phone', import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210');
+
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -60,7 +63,7 @@ const ContactCTA: React.FC = () => {
           {[
             { Icon: MessageCircle, label: 'WhatsApp', value: 'Quick response guaranteed', href: `https://wa.me/${WHATSAPP}` },
             { Icon: Mail,          label: 'Email',    value: EMAIL,                       href: `mailto:${EMAIL}` },
-            { Icon: Phone,         label: 'Call',     value: 'Mon–Sat · 9 AM – 8 PM',    href: 'tel:+919876543210' },
+            { Icon: Phone,         label: 'Call',     value: `+${PHONE}`,                 href: `tel:+${PHONE}` },
           ].map(({ Icon, label, value, href }) => (
             <a key={label} href={href}
               target={href.startsWith('http') ? '_blank' : undefined}

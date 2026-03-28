@@ -10,13 +10,15 @@ import { ServiceDetailSkeleton } from '../components/ui/SkeletonLoader';
 import InquiryBuilder from '../components/ui/InquiryBuilder';
 import { useService } from '../hooks/useServices';
 import { useServiceSelection } from '../context/ServiceSelectionContext';
+import { useContent } from '../context/ContentContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const WHATSAPP = import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210';
-const EMAIL = import.meta.env.VITE_CONTACT_EMAIL || 'info@chennaievents.com';
-
 const ServiceDetail: React.FC = () => {
+  const { get } = useContent();
+  const WHATSAPP = get('whatsapp_number', import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210');
+  const EMAIL = get('contact_email', import.meta.env.VITE_CONTACT_EMAIL || 'info@chennaievents.com');
+
   const { id } = useParams<{ id: string }>();
   const { service, loading, error } = useService(id!);
   const { toggleService, isSelected } = useServiceSelection();
