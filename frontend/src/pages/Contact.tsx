@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { MapPin, Phone, Mail, MessageCircle, Send, Clock, X, Plus, Check } from 'lucide-react';
+import { MapPin, Phone, Mail, MessageCircle, Send, Clock, X, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -263,33 +263,69 @@ const Contact: React.FC = () => {
                 <>
                   <h2 className="text-2xl font-semibold text-white mb-6">Send an Inquiry</h2>
 
-                  {/* Selected services panel */}
+                  {/* Service selection — cascading dropdowns */}
                   {services.length > 0 && (
-                    <div className="mb-6">
-                      <p className="text-white/50 text-sm mb-3">
+                    <div className="mb-6 space-y-3">
+                      <p className="text-white/50 text-sm">
                         Services you're interested in{' '}
-                        <span className="text-white/30">(optional — select one or more)</span>
+                        <span className="text-white/30">(optional)</span>
                       </p>
-                      <div className="flex flex-wrap gap-2 mb-3">
-                        {services.map((s) => {
-                          const sel = isFormSelected(s.id);
-                          return (
-                            <button
-                              key={s.id}
-                              type="button"
-                              onClick={() => toggleFormService(s)}
-                              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
-                                sel
-                                  ? 'bg-primary-500 text-white'
-                                  : 'bg-white/5 text-white/50 hover:bg-white/10 hover:text-white/70 border border-white/10'
-                              }`}
-                            >
-                              {sel ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
-                              {s.title}
-                            </button>
-                          );
-                        })}
+
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        {/* Dropdown 1: Category */}
+                        <div>
+                          <label className="label-text">Category</label>
+                          <select
+                            value={selectedCategory}
+                            onChange={(e) => {
+                              setSelectedCategory(e.target.value);
+                              setSelectedServiceId('');
+                            }}
+                            className="input-field"
+                          >
+                            <option value="">All categories</option>
+                            {categories.map((cat) => (
+                              <option key={cat} value={cat} className="bg-navy-800 capitalize">
+                                {cat}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        {/* Dropdown 2: Service filtered by category */}
+                        <div>
+                          <label className="label-text">Event / Service</label>
+                          <select
+                            value={selectedServiceId}
+                            onChange={(e) => handleServiceSelect(e.target.value)}
+                            className="input-field"
+                          >
+                            <option value="">Select a service</option>
+                            {filteredServices.map((s) => (
+                              <option key={s.id} value={s.id} className="bg-navy-800">
+                                {s.title}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
                       </div>
+
+                      {/* Selected service preview */}
+                      {selectedServiceDetail && (
+                        <div className="glass-card p-3 space-y-1">
+                          <p className="text-white text-sm font-medium">{selectedServiceDetail.title}</p>
+                          {selectedServiceDetail.description && (
+                            <p className="text-white/50 text-xs line-clamp-2">{selectedServiceDetail.description}</p>
+                          )}
+                          {selectedServiceDetail.pricing.length > 0 && (
+                            <p className="text-primary-400 text-xs">
+                              Starting from ₹{Math.min(...selectedServiceDetail.pricing.map((p) => p.price)).toLocaleString('en-IN')}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Selected chips */}
                       {formSelected.length > 0 && (
                         <div className="flex flex-wrap gap-1.5">
                           {formSelected.map((s) => (
