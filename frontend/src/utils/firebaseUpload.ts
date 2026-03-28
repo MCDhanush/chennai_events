@@ -3,12 +3,12 @@ import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { compressImage } from './imageCompression';
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  apiKey: import.meta.env.VITE_FIR_APIKEY,
+  authDomain: import.meta.env.VITE_FIR_AUTHDOMAIN,
+  projectId: import.meta.env.VITE_FIR_PROJECTID,
+  storageBucket: import.meta.env.VITE_FIR_STORAGEBUCKET,
+  messagingSenderId: import.meta.env.VITE_FIR_MESSAGINGSENDERID,
+  appId: import.meta.env.VITE_FIR_APPID,
 };
 
 let app: FirebaseApp;
