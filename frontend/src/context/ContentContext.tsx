@@ -18,7 +18,7 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const fetchContent = useCallback(async () => {
     try {
       const data = await contentApi.getAll();
-      setContent(data);
+      setContent(data ?? {});
     } catch {
       // Use defaults if content API fails
     } finally {
@@ -32,7 +32,7 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const get = useCallback(
     (key: string, fallback = '') => {
-      return content[key]?.value ?? fallback;
+      return content?.[key]?.value ?? fallback;
     },
     [content]
   );
