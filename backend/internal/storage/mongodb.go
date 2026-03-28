@@ -13,7 +13,7 @@ import (
 var MongoDB *mongo.Database
 
 func ConnectMongo() {
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
 	clientOpts := options.Client().ApplyURI(config.App.MongoURI)
@@ -23,7 +23,7 @@ func ConnectMongo() {
 	}
 
 	if err := client.Ping(ctx, nil); err != nil {
-		log.Fatalf("Failed to ping MongoDB: %v", err)
+		log.Fatalf("Failed to ping MongoDB: %v\nFix: Go to MongoDB Atlas > Network Access > Add IP Address > Allow Access from Anywhere (0.0.0.0/0)", err)
 	}
 
 	MongoDB = client.Database(config.App.MongoDB)
