@@ -43,7 +43,8 @@ const FALLBACK_SERVICES = [
 gsap.registerPlugin(ScrollTrigger);
 
 const ServicesPreview: React.FC = () => {
-  const { services, loading } = useServices();
+  const { services: rawServices, loading } = useServices();
+  const services = rawServices ?? [];
   const sectionRef = useRef<HTMLElement>(null);
   const { toggleService, isSelected } = useServiceSelection();
 
