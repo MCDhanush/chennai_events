@@ -46,7 +46,7 @@ api.interceptors.response.use(
 
 // Services
 export const servicesApi = {
-  getAll: () => api.get<ApiResponse<Service[]>>('/services').then((r) => r.data.data),
+  getAll: () => api.get<ApiResponse<Service[]>>('/services').then((r) => r.data.data ?? []),
   getById: (id: string) => api.get<ApiResponse<Service>>(`/services/${id}`).then((r) => r.data.data),
   create: (data: ServiceInput) => api.post<ApiResponse<Service>>('/admin/services', data).then((r) => r.data.data),
   update: (id: string, data: ServiceInput) =>
@@ -58,7 +58,7 @@ export const servicesApi = {
 export const inquiriesApi = {
   create: (data: InquiryInput) => api.post<ApiResponse<Inquiry>>('/contact', data).then((r) => r.data),
   getAll: (params?: { status?: InquiryStatus; serviceId?: string; from?: string; to?: string }) =>
-    api.get<ApiResponse<Inquiry[]>>('/admin/inquiries', { params }).then((r) => r.data.data),
+    api.get<ApiResponse<Inquiry[]>>('/admin/inquiries', { params }).then((r) => r.data.data ?? []),
   updateStatus: (id: string, status: InquiryStatus) =>
     api.patch<ApiResponse<Inquiry>>(`/admin/inquiries/${id}/status`, { status }).then((r) => r.data.data),
 };
@@ -72,7 +72,7 @@ export const authApi = {
 
 // Admin management
 export const adminsApi = {
-  getAll: () => api.get<ApiResponse<Admin[]>>('/admin/admins').then((r) => r.data.data),
+  getAll: () => api.get<ApiResponse<Admin[]>>('/admin/admins').then((r) => r.data.data ?? []),
   create: (data: CreateAdminInput) => api.post<ApiResponse<Admin>>('/admin/admins', data).then((r) => r.data.data),
   delete: (id: string) => api.delete(`/admin/admins/${id}`),
 };
