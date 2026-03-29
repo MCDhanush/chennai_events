@@ -104,21 +104,19 @@ const Services: React.FC = () => {
             />
           </div>
 
-          <div className="flex items-center gap-2 flex-wrap">
-            <Filter className="w-4 h-4 text-white/40 shrink-0" />
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setCategory(cat)}
-                className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                  category === cat
-                    ? 'bg-primary-500 text-white'
-                    : 'bg-white/10 text-white/70 hover:bg-white/20'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+          <div className="relative">
+            <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40 pointer-events-none" />
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="input-field pl-9 min-w-[200px] appearance-none cursor-pointer"
+            >
+              {categories.map((cat) => (
+                <option key={cat} value={cat} className="bg-navy-800">
+                  {cat}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
 

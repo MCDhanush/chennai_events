@@ -44,8 +44,8 @@ const AdminServices: React.FC = () => {
 
   const filtered = services.filter(
     (s) =>
-      s.title.toLowerCase().includes(search.toLowerCase()) ||
-      s.category.toLowerCase().includes(search.toLowerCase())
+      (s.title ?? '').toLowerCase().includes(search.toLowerCase()) ||
+      (s.category ?? '').toLowerCase().includes(search.toLowerCase())
   );
 
   return (
@@ -115,8 +115,8 @@ const AdminServices: React.FC = () => {
                       </span>
                     </td>
                     <td className="px-6 py-4 hidden lg:table-cell text-white/60 text-sm">
-                      {service.pricing.length > 0
-                        ? `₹${Math.min(...service.pricing.map((p) => p.price)).toLocaleString('en-IN')}+`
+                      {(service.pricing ?? []).length > 0
+                        ? `₹${Math.min(...(service.pricing ?? []).map((p) => p.price)).toLocaleString('en-IN')}+`
                         : 'Custom'}
                     </td>
                     <td className="px-6 py-4 hidden md:table-cell">

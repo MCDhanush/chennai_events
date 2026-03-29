@@ -101,22 +101,25 @@ const AdminServiceForm: React.FC = () => {
   const [newTag, setNewTag] = useState('');
   const [imagePreviews, setImagePreviews] = useState<ImagePreview[]>([]);
   const [uploadingAll, setUploadingAll] = useState(false);
+  const [customCategory, setCustomCategory] = useState('');
 
   useEffect(() => {
     if (!isEdit) return;
     servicesApi
       .getById(id!)
       .then((s) => {
+        const isKnownCategory = CATEGORIES.includes(s.category);
         setForm({
           title: s.title,
           description: s.description,
-          category: s.category,
+          category: isKnownCategory ? s.category : 'Other',
           images: s.images,
           pricing: s.pricing,
           sections: s.sections || [],
           tags: s.tags,
           featured: s.featured,
         });
+        if (!isKnownCategory) setCustomCategory(s.category);
         // Populate previews from existing URLs
         setImagePreviews(s.images.map((url) => ({ url })));
       })
@@ -222,8 +225,13 @@ const AdminServiceForm: React.FC = () => {
       const imageUrls = await uploadAllImages();
       setUploadingAll(false);
 
+      const finalCategory =
+        form.category === 'Other' && customCategory.trim()
+          ? customCategory.trim()
+          : form.category;
       const payload: ServiceInput = {
         ...form,
+        category: finalCategory,
         images: imageUrls,
         sections: form.sections.map((s, i) => ({ ...s, order: i })),
       };
@@ -358,9 +366,20 @@ const AdminServiceForm: React.FC = () => {
                 <label className="label-text">Category *</label>
                 <CustomSelect
                   value={form.category}
-                  onChange={(v) => setForm((f) => ({ ...f, category: v }))}
+                  onChange={(v) => {
+                    setForm((f) => ({ ...f, category: v }));
+                    if (v !== 'Other') setCustomCategory('');
+                  }}
                   options={CATEGORIES}
                 />
+                {form.category === 'Other' && (
+                  <input
+                    value={customCategory}
+                    onChange={(e) => setCustomCategory(e.target.value)}
+                    placeholder="Enter custom category name..."
+                    className="input-field mt-2"
+                  />
+                )}
               </div>
               <div className="flex items-end pb-1">
                 <label className="flex items-center gap-2 cursor-pointer">

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { LayoutDashboard, Package, MessageSquare, FileText, LogOut, Users, TrendingUp, Clock, ShieldCheck, ExternalLink } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/AuthContext';
@@ -21,12 +21,12 @@ const AdminLayout: React.FC<{ children: React.ReactNode; title: string }> = ({ c
     { href: '/admin/content', label: 'Content', Icon: FileText },
     { href: '/admin/management', label: 'Admin Users', Icon: ShieldCheck },
   ];
-
+const navigate = useNavigate();
   return (
     <div className="min-h-screen bg-navy-900 flex">
       {/* Sidebar */}
       <aside className="w-64 bg-navy-800 border-r border-white/10 flex flex-col fixed h-full z-20">
-        <div className="p-6 border-b border-white/10">
+        <div onClick={()  => navigate("/")} className="p-6 border-b border-white/10">
           <div className="flex items-center gap-3 mb-1">
             <img src="/logo.jpg" alt="Chennai Events" className="w-9 h-9 rounded-full object-cover" />
             <div>
@@ -38,7 +38,7 @@ const AdminLayout: React.FC<{ children: React.ReactNode; title: string }> = ({ c
             </div>
           </div>
           <a
-            href="/"
+           onClick={()  => navigate("/")}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-white/30 hover:text-primary-400 text-xs transition-colors mt-2"

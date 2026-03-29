@@ -55,9 +55,9 @@ const Contact: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState('');
   const [selectedServiceId, setSelectedServiceId] = useState('');
 
-  const categories = Array.from(new Set(services.map((s) => s.category))).sort();
+  const categories = Array.from(new Set(services.map((s) => s.category).filter(Boolean))).sort();
   const filteredServices = selectedCategory
-    ? services.filter((s) => s.category === selectedCategory)
+    ? services.filter((s) => (s.category ?? '') === selectedCategory)
     : services;
   const selectedServiceDetail = services.find((s) => s.id === selectedServiceId) ?? null;
 
@@ -317,9 +317,9 @@ const Contact: React.FC = () => {
                           {selectedServiceDetail.description && (
                             <p className="text-white/50 text-xs line-clamp-2">{selectedServiceDetail.description}</p>
                           )}
-                          {selectedServiceDetail.pricing.length > 0 && (
+                          {(selectedServiceDetail.pricing ?? []).length > 0 && (
                             <p className="text-primary-400 text-xs">
-                              Starting from ₹{Math.min(...selectedServiceDetail.pricing.map((p) => p.price)).toLocaleString('en-IN')}
+                              Starting from ₹{Math.min(...(selectedServiceDetail.pricing ?? []).map((p) => p.price)).toLocaleString('en-IN')}
                             </p>
                           )}
                         </div>

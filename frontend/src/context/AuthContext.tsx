@@ -21,7 +21,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const stored = localStorage.getItem('admin_user');
     if (token && stored) {
       try {
-        setAdmin(JSON.parse(stored) as Admin);
+        // Decode JWT payload and check expiry (no library needed)
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        const isExpired = payload.exp && payload.exp * 1000 < Date.now();
+        if (isExpired) {
+          localStorage.removeItem('admin_token');
+          localStorage.removeItem('admin_user');
+        } else {
+          setAdmin(JSON.parse(stored) as Admin);
+        }
       } catch {
         localStorage.removeItem('admin_token');
         localStorage.removeItem('admin_user');
