@@ -68,9 +68,11 @@ const AdminInquiries: React.FC = () => {
   const validateAdd = () => {
     const errs: Partial<Record<keyof AddForm, string>> = {};
     if (!addForm.name.trim())    errs.name    = 'Name is required';
+    else if (addForm.name.trim().length < 2) errs.name = 'Name must be at least 2 characters';
     if (!addForm.phone.trim())   errs.phone   = 'Phone is required';
+    else if (!/^[+]?[\d\s\-()]{7,15}$/.test(addForm.phone.trim())) errs.phone = 'Enter a valid phone number';
     if (!addForm.email.trim())   errs.email   = 'Email is required';
-    else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addForm.email)) errs.email = 'Invalid email';
+    else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addForm.email)) errs.email = 'Invalid email address';
     if (!addForm.message.trim()) errs.message = 'Message is required';
     setAddErrors(errs);
     return Object.keys(errs).length === 0;

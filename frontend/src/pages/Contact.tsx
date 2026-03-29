@@ -102,9 +102,11 @@ const Contact: React.FC = () => {
   const validate = () => {
     const errs: FormErrors = {};
     if (!values.name.trim()) errs.name = 'Name is required';
+    else if (values.name.trim().length < 2) errs.name = 'Name must be at least 2 characters';
     if (!values.email.trim()) errs.email = 'Email is required';
-    else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(values.email)) errs.email = 'Invalid email';
+    else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(values.email)) errs.email = 'Invalid email address';
     if (!values.phone.trim()) errs.phone = 'Phone is required';
+    else if (!/^[+]?[\d\s\-()]{7,15}$/.test(values.phone.trim())) errs.phone = 'Enter a valid phone number';
     if (!values.message.trim()) errs.message = 'Message is required';
     setErrors(errs);
     return Object.keys(errs).length === 0;

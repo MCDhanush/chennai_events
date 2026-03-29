@@ -140,9 +140,11 @@ const ServiceDetail: React.FC = () => {
   const validate = () => {
     const errs: Partial<InquiryForm> = {};
     if (!form.name.trim()) errs.name = 'Name is required';
+    else if (form.name.trim().length < 2) errs.name = 'Name must be at least 2 characters';
     if (!form.phone.trim()) errs.phone = 'Phone is required';
+    else if (!/^[+]?[\d\s\-()]{7,15}$/.test(form.phone.trim())) errs.phone = 'Enter a valid phone number';
     if (!form.email.trim()) errs.email = 'Email is required';
-    else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) errs.email = 'Invalid email';
+    else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) errs.email = 'Invalid email address';
     if (!form.message.trim()) errs.message = 'Message is required';
     setFormErrors(errs);
     return Object.keys(errs).length === 0;
