@@ -1,24 +1,7 @@
-import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
-import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { compressImage } from './imageCompression';
 
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIR_APIKEY,
-  authDomain: import.meta.env.VITE_FIR_AUTHDOMAIN,
-  projectId: import.meta.env.VITE_FIR_PROJECTID,
-  storageBucket: import.meta.env.VITE_FIR_STORAGEBUCKET,
-  messagingSenderId: import.meta.env.VITE_FIR_MESSAGINGSENDERID,
-  appId: import.meta.env.VITE_FIR_APPID,
-};
-
-let app: FirebaseApp;
-
-function getFirebaseApp(): FirebaseApp {
-  if (!app) {
-    app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-  }
-  return app;
-}
+const CLOUDINARY_CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
+const CLOUDINARY_UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
 export interface UploadProgress {
   file: string;
@@ -28,7 +11,7 @@ export interface UploadProgress {
 }
 
 /**
- * Compress then upload a single image file to Firebase Storage.
+ * Compress then upload a single image file to Cloudinary.
  * Returns the public download URL.
  */
 export async function uploadImage(
@@ -43,26 +26,33 @@ export async function uploadImage(
   try {
     compressed = await compressImage(file, { maxWidthOrHeight: 1920, quality: 0.82 });
   } catch {
-    // Fallback: use original if compression fails
     compressed = file;
   }
 
   onProgress?.(30);
 
-  // Step 2: Upload to Firebase
-  const fbApp = getFirebaseApp();
-  const storage = getStorage(fbApp);
-  const timestamp = Date.now();
-  const safeName = compressed.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-  const storageRef = ref(storage, `${folder}/${timestamp}_${safeName}`);
+  // Step 2: Upload to Cloudinary
+  const formData = new FormData();
+  formData.append('file', compressed);
+  formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+  formData.append('folder', folder);
 
-  await uploadBytes(storageRef, compressed);
+  const response = await fetch(
+    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+    { method: 'POST', body: formData }
+  );
+
   onProgress?.(80);
 
-  const url = await getDownloadURL(storageRef);
+  if (!response.ok) {
+    const err = await response.json();
+    throw new Error(err.error?.message || 'Cloudinary upload failed');
+  }
+
+  const data = await response.json();
   onProgress?.(100);
 
-  return url;
+  return data.secure_url as string;
 }
 
 /**

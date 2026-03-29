@@ -7,8 +7,8 @@ import { useContent } from '../../context/ContentContext';
 
 const InquiryBuilder: React.FC = () => {
   const { get } = useContent();
-  const WHATSAPP = get('whatsapp_number', import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210');
-  const EMAIL = get('contact_email', import.meta.env.VITE_CONTACT_EMAIL || 'info@chennaievents.com');
+  const WHATSAPP = get('whatsapp_number', '');
+  const EMAIL = get('contact_email', '');
 
   const { selectedServices, removeService, clearSelection, count } = useServiceSelection();
   const [expanded, setExpanded] = useState(false);

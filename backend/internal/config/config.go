@@ -31,7 +31,7 @@ var App *Config
 
 func Load() {
 	// Try common locations relative to the working directory
-	for _, path := range []string{".env", "../../internal/.env", "../internal/.env"} {
+	for _, path := range []string{".env", "../../.env", "../.env", "../../../.env"} {
 		if err := godotenv.Load(path); err == nil {
 			break
 		}

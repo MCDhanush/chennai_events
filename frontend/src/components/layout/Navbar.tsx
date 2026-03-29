@@ -13,7 +13,7 @@ const navLinks = [
 
 const Navbar: React.FC = () => {
   const { get } = useContent();
-  const WHATSAPP = get('whatsapp_number', import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210');
+  const WHATSAPP = get('whatsapp_number', '');
 
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);

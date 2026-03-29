@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Tag, MessageCircle, Mail, CheckCircle, Plus, Check, Send, User, Phone as PhoneIcon } from 'lucide-react';
+import { ArrowLeft, Tag, MessageCircle, Mail, CheckCircle, Plus, Check, Send, User, Phone as PhoneIcon, Filter } from 'lucide-react';
 import toast from 'react-hot-toast';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -9,7 +9,7 @@ import Footer from '../components/layout/Footer';
 import ImageCarousel from '../components/ui/ImageCarousel';
 import { ServiceDetailSkeleton } from '../components/ui/SkeletonLoader';
 import InquiryBuilder from '../components/ui/InquiryBuilder';
-import { useService } from '../hooks/useServices';
+import { useService, useServices } from '../hooks/useServices';
 import { useServiceSelection } from '../context/ServiceSelectionContext';
 import { useContent } from '../context/ContentContext';
 import { inquiriesApi } from '../services/api';
@@ -25,10 +25,11 @@ interface InquiryForm {
 
 const ServiceDetail: React.FC = () => {
   const { get } = useContent();
-  const WHATSAPP = get('whatsapp_number', import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210');
+  const WHATSAPP = get('whatsapp_number', '');
 
   const { id } = useParams<{ id: string }>();
   const { service, loading, error } = useService(id!);
+  const { services: allServices } = useServices();
   const { toggleService, isSelected } = useServiceSelection();
   const contentRef = useRef<HTMLDivElement>(null);
   const sectionsRef = useRef<HTMLDivElement>(null);
@@ -40,6 +41,24 @@ const ServiceDetail: React.FC = () => {
   const [formErrors, setFormErrors] = useState<Partial<InquiryForm>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  // Extra service dropdowns
+  const [extraCategory, setExtraCategory]   = useState('');
+  const [extraServiceId, setExtraServiceId] = useState('');
+  const [extraSelected, setExtraSelected]   = useState<{ id: string; title: string }[]>([]);
+
+  const categories = Array.from(new Set(allServices.map((s) => s.category))).sort();
+  const filteredByCategory = extraCategory
+    ? allServices.filter((s) => s.category === extraCategory)
+    : allServices;
+
+  const handleExtraServiceSelect = (sid: string) => {
+    setExtraServiceId(sid);
+    if (!sid) return;
+    const svc = allServices.find((s) => s.id === sid);
+    if (!svc || extraSelected.find((s) => s.id === sid)) return;
+    setExtraSelected((prev) => [...prev, { id: svc.id, title: svc.title }]);
+  };
 
   // Auto-add service to selection when page loads
   useEffect(() => {
@@ -92,11 +111,28 @@ const ServiceDetail: React.FC = () => {
   };
 
   const handleWhatsApp = () => {
-    const name = form.name || 'a potential client';
+    if (!service) return;
+    const name  = form.name  ? `\nName:  ${form.name}`  : '';
     const phone = form.phone ? `\nPhone: ${form.phone}` : '';
     const email = form.email ? `\nEmail: ${form.email}` : '';
+
+    const pricingLines = service.pricing.length > 0
+      ? '\n\n💰 Pricing:\n' + service.pricing.map((p) => `  • ${p.name}: ₹${p.price.toLocaleString('en-IN')}${p.description ? ` (${p.description})` : ''}`).join('\n')
+      : '';
+
+    const extraLines = extraSelected.length > 0
+      ? '\n\n📦 Also interested in:\n' + extraSelected.map((s) => `  • ${s.title}`).join('\n')
+      : '';
+
     const msg = encodeURIComponent(
-      `Hi Chennai Events! 👋\n\nMy name is ${name}.${phone}${email}\n\nI'm interested in your "${service?.title}" service.\nCould you please share more details and pricing?\n\nThank you!`
+      `Hi Chennai Events! 👋\n\n📋 Service Inquiry\n${'─'.repeat(30)}` +
+      `\n🎉 Service: ${service.title}` +
+      `\n📂 Category: ${service.category}` +
+      `\n📝 ${service.description}` +
+      pricingLines +
+      extraLines +
+      `\n\n👤 My Details:${name}${phone}${email}` +
+      `\n\nPlease confirm availability and share more details. Thank you!`
     );
     window.open(`https://wa.me/${WHATSAPP}?text=${msg}`, '_blank');
   };
@@ -117,13 +153,14 @@ const ServiceDetail: React.FC = () => {
     if (!validate() || !service) return;
     setSubmitting(true);
     try {
+      const allServiceIds = [service.id, ...extraSelected.map((s) => s.id)];
       await inquiriesApi.create({
-        name: form.name,
-        phone: form.phone,
-        email: form.email,
-        message: form.message,
-        serviceId: service.id,
-        serviceIds: [service.id],
+        name:       form.name,
+        phone:      form.phone,
+        email:      form.email,
+        message:    form.message,
+        serviceId:  service.id,
+        serviceIds: allServiceIds,
       });
       setSubmitted(true);
       toast.success('Inquiry sent! We will contact you shortly.');
@@ -273,11 +310,55 @@ const ServiceDetail: React.FC = () => {
                       <p className="text-white/40 text-sm mt-1">Fill in your details and we'll get back to you shortly.</p>
                     </div>
 
-                    {/* Service badge */}
-                    <div className="flex items-center gap-2 bg-primary-500/10 border border-primary-500/20 rounded-lg px-3 py-2 mb-5">
+                    {/* Current service badge */}
+                    <div className="flex items-center gap-2 bg-primary-500/10 border border-primary-500/20 rounded-lg px-3 py-2 mb-4">
                       <Mail className="w-4 h-4 text-primary-400 shrink-0" />
                       <span className="text-primary-300 text-sm font-medium truncate">{service.title}</span>
                     </div>
+
+                    {/* Add more services — two cascading dropdowns */}
+                    {allServices.length > 0 && (
+                      <div className="mb-4 space-y-2">
+                        <p className="text-white/40 text-xs flex items-center gap-1.5">
+                          <Filter className="w-3 h-3" />
+                          Add more services to this inquiry <span className="text-white/25">(optional)</span>
+                        </p>
+                        <div className="grid grid-cols-2 gap-2">
+                          <select
+                            value={extraCategory}
+                            onChange={(e) => { setExtraCategory(e.target.value); setExtraServiceId(''); }}
+                            className="input-field text-sm py-2"
+                          >
+                            <option value="">All categories</option>
+                            {categories.map((cat) => (
+                              <option key={cat} value={cat} className="bg-navy-800">{cat}</option>
+                            ))}
+                          </select>
+                          <select
+                            value={extraServiceId}
+                            onChange={(e) => handleExtraServiceSelect(e.target.value)}
+                            className="input-field text-sm py-2"
+                          >
+                            <option value="">Select service</option>
+                            {filteredByCategory
+                              .filter((s) => s.id !== service.id)
+                              .map((s) => (
+                                <option key={s.id} value={s.id} className="bg-navy-800">{s.title}</option>
+                              ))}
+                          </select>
+                        </div>
+                        {extraSelected.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {extraSelected.map((s) => (
+                              <span key={s.id} className="inline-flex items-center gap-1 bg-primary-500/20 text-primary-300 text-xs px-2.5 py-1 rounded-full">
+                                {s.title}
+                                <button type="button" onClick={() => setExtraSelected((p) => p.filter((x) => x.id !== s.id))} className="hover:text-red-400">×</button>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
 
                     <form onSubmit={handleSubmit} className="space-y-4">
                       {/* Name */}

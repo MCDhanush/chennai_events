@@ -17,9 +17,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 const Footer: React.FC = () => {
   const { get } = useContent();
-  const WHATSAPP = get('whatsapp_number', import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210');
-  const EMAIL = get('contact_email', import.meta.env.VITE_CONTACT_EMAIL || 'info@chennaievents.com');
-  const PHONE = get('contact_phone', import.meta.env.VITE_CONTACT_PHONE || import.meta.env.VITE_WHATSAPP_NUMBER || '919876543210');
+  const WHATSAPP = get('whatsapp_number', '');
+  const EMAIL = get('contact_email', '');
+  const PHONE = get('contact_phone', '');
 
   const year = new Date().getFullYear();
   const footerRef = useRef<HTMLElement>(null);
